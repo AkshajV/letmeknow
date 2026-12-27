@@ -1,0 +1,114 @@
+{
+  "A": {
+    "theme": "space",
+    "taps": [
+      "A reddish dot in the night sky caught Roman eyes.",
+      "They named it after their god of war."
+    ],
+    "question": "Which planet is it?",
+    "answers": ["mars"],
+    "links": ["B", "F"],
+    "hints": {
+      "venus": "Venus is named for the goddess of love.",
+      "jupiter": "Jupiter honours the king of the gods, not the warrior.",
+      "mercury": "Mercury is the quick messenger, not a fighter.",
+      "general": "Look for the fourth planet from the sun."
+    }
+  },
+  "B": {
+    "theme": "rome",
+    "taps": [
+      "The war god got a planet.",
+      "He also got a place in your calendar."
+    ],
+    "question": "Which month is named after him?",
+    "answers": ["march"],
+    "links": ["C", "D"],
+    "hints": {
+      "january": "January honours Janus, god of doorways and beginnings.",
+      "february": "February comes from februa, a cleansing ritual.",
+      "may": "May is usually linked to Maia, a goddess of growth.",
+      "general": "It is the third month of the year today."
+    }
+  },
+  "C": {
+    "theme": "rome",
+    "taps": [
+      "The old Roman year started in March.",
+      "That left a clue in a later month's name."
+    ],
+    "question": "What number does the “Dec” in December stand for?",
+    "answers": ["ten", "10"],
+    "links": ["D"],
+    "hints": {
+      "eight": "Eight is the “Oct” in October.",
+      "nine": "Nine is the “Nov” in November.",
+      "twelve": "Twelve is December’s place today, but count from March.",
+      "general": "Think about the prefix 'deca' or 'decem'."
+    }
+  },
+  "D": {
+    "theme": "rome",
+    "taps": [
+      "Rome told a story about its own birth.",
+      "Its founder was a son of Mars, with a twin."
+    ],
+    "question": "Who were the twins?",
+    "answers": ["romulus and remus", "remus and romulus"],
+    "links": ["E"],
+    "hints": {
+      "castor and pollux": "Castor and Pollux are linked to the Gemini stars.",
+      "apollo and diana": "Apollo and Diana were children of Jupiter.",
+      "cain and abel": "Cain and Abel come from the Book of Genesis.",
+      "general": "Their names both start with R."
+    }
+  },
+  "E": {
+    "theme": "rome",
+    "taps": [
+      "The baby twins were left by the river Tiber.",
+      "Legend says an animal saved and fed them."
+    ],
+    "question": "Which animal?",
+    "answers": ["a she-wolf", "she-wolf", "wolf"],
+    "links": [],
+    "hints": {
+      "bears": "Bears were tied to Artemis in Greek myth.",
+      "deer": "Deer were Diana’s sacred animals.",
+      "eagle": "The eagle was Jupiter’s bird and could not nurse a baby.",
+      "general": "It is a canine, often depicted in statues of Rome."
+    }
+  },
+  "F": {
+    "theme": "rome",
+    "taps": [
+      "The Romans matched their gods with Greek ones.",
+      "Mars had a fiercer Greek partner."
+    ],
+    "question": "Who was he?",
+    "answers": ["ares"],
+    "links": ["G"],
+    "hints": {
+      "apollo": "Apollo looked after music and prophecy.",
+      "hermes": "Hermes carried messages between gods.",
+      "hades": "Hades ruled the underworld.",
+      "general": "His name starts with A."
+    }
+  },
+  "G": {
+    "theme": "space",
+    "taps": [
+      "Mars has two small moons.",
+      "They are named for companions of the war god, meaning fear and dread."
+    ],
+    "question": "What are the moons called?",
+    "answers": ["phobos and deimos", "deimos and phobos"],
+    "links": [],
+    "hints": {
+      "io and europa": "Io and Europa circle Jupiter.",
+      "titan and rhea": "Titan and Rhea circle Saturn.",
+      "oberon and titania": "Oberon and Titania circle Uranus.",
+      "general": "They are named after the sons of Ares."
+    }
+  }
+}
