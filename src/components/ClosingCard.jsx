@@ -3,6 +3,7 @@ import blocksData from '../data/blocks.json';
 export default function ClosingCard({ 
   lastBlock, 
   currentGameMissed, 
+  onPlayAgain, 
   onReset 
 }) {
   // Get the full data for the blocks missed in this specific game
@@ -68,9 +69,15 @@ export default function ClosingCard({
           </div>
         )}
 
-        <button className="reset-btn" onClick={onReset}>
-          Play Again
-        </button>
+        {/* Action Buttons */}
+        <div className="button-row" style={{ marginTop: '2rem' }}>
+          <button className="submit-btn" onClick={onPlayAgain}>
+            Play Again
+          </button>
+          <button className="teach-btn" onClick={onReset}>
+            Reset progress
+          </button>
+        </div>
       </div>
     </div>
   );

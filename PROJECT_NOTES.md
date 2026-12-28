@@ -1,7 +1,7 @@
 # Let Me Know - Project Notes
 
-## Current Status: Milestone 1 Fixes Complete ✅
-The core frontend game engine is built, robust, and handles edge cases gracefully. Answer checking is strict but forgiving for specific typos. Graph traversal supports continuous replay without resetting. State is isolated per game session.
+## Current Status: Milestone 1 Core Fixes Complete ✅
+The frontend game engine is robust. Answer checking uses advanced fuzzy matching (extra/missing letters, swapped neighbors, QWERTY neighbors). The UI flow requires a "Continue" button after correct answers, and block remounting prevents visual flashes.
 
 ## Tech Stack
 - **Framework:** React 18 + Vite
@@ -17,35 +17,29 @@ The core frontend game engine is built, robust, and handles edge cases gracefull
 4. Open the provided localhost URL (e.g., `http://localhost:5173`) in your browser.
 
 ### Verification Steps ("Done When" Criteria)
-Run the following tests to verify the fixes:
+Run the following tests to verify the four specific fixes:
 
-1. **Strict & Forgiving Answer Checking:**
-   - Go to Block C (December). Type `19`. It must be **rejected**.
-   - Go to Block E (She-wolf). Type `golf`. It must be **rejected** (only 4 letters, no 1-typo allowance).
-   - Go to Block A (Mars). Type `marss`. It must be **accepted**, and a small message should say "Accepted (corrected: mars)".
-   - Go to Block A (Mars). Type `cars`. It must be **rejected**.
+1. **Advanced Autocorrect:**
+   - Go to Block A (Mars). Type `marss` (extra letter). It must be accepted and show "Mars, you typed marss".
+   - Type `mras` (swapped neighbors). It must be accepted and show "Mars, you typed mras".
+   - Type `msrs` (QWERTY neighbor 's' instead of 'a'). It must be accepted and show "Mars, you typed msrs".
+   - Type `cars` (two letters off). It must be **rejected**.
+   - Type `19` for Block C (December). It must be **rejected** (strict numeric).
+   - Type `golf` for Block E (She-wolf). It must be **rejected** (only 4 letters, no 1-typo allowance).
 
-2. **Continuous Replays:**
-   - Play a game to the end.
-   - Click "Play Again". The game should immediately start on a new random block (preferring unseen ones) without requiring a page refresh or manual reset.
-   - Play 3-4 games in a row. Ensure no block repeats within a single game, and seen blocks are reused gracefully if the graph forces it.
+2. **Correct Answer Flow:**
+   - Answer a question correctly. The game must **not** advance automatically.
+   - It must show the correct answer and a "Continue" button.
+   - If autocorrected, it must show "Mars, you typed [your input]".
 
-3. **Closing Card Isolation:**
-   - Intentionally miss a block using "Let me know".
-   - Finish the game. The Closing Card must show **only** the block you missed in this specific run.
-   - Play again. The previous game's misses should not appear on the new closing card.
+3. **Play Again vs Reset:**
+   - Play a game, miss a block, and reach the end.
+   - Click "Play Again". The game starts a new route, but the missed block remains in your global history.
+   - Click "Reset progress". The global history is wiped, and the game restarts fresh.
 
-4. **No Visual Flashes or Leftovers:**
+4. **No Visual Flashes:**
    - Answer a question quickly before the taps finish animating. Ensure the next question doesn't flash early.
-   - Type text into the input box, then get the answer wrong twice. Ensure the typed text and hints are completely cleared when the next block loads.
-
-5. **Data Safety:**
-   - Open DevTools (F12) -> Application -> Local Storage.
-   - Manually change the value of `lmk_seen_blocks` to `broken_json{`.
-   - Refresh the page. The game should load normally without crashing (check the console for the warning message).
-
-6. **Accessibility:**
-   - On a mobile device (or mobile view in DevTools), verify you can pinch-to-zoom on the text.
+   - Type text into the input box, get it right, and click Continue. Ensure the typed text and strike counter are completely cleared when the next block loads.
 
 ## Next Steps (Milestone 2: Visual Polish & Levels)
 - [ ] **Retro Aesthetic:** Integrate pixel-art fonts (e.g., VT323) and subtle CSS pixel-art/SVG thematic graphics.
