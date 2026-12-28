@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import blocksData from '../data/blocks.json';
 
 // --- Helper: Levenshtein Distance ---
@@ -55,17 +55,21 @@ function checkMatch(input, target) {
 // --- Helper: Answer Checking ---
 function checkAnswer(input, answers) {
   const cleanInput = input.toLowerCase().trim();
-  if (!cleanInput) return { isCorrect: false, correctedSpelling: null, isExact: true };
+  if (!cleanInput) return { isCorrect: false, isExact: true, matchedAnswer: null };
 
-  // 1. Exact match (handles alternatives like "10" or "wolf")
+  // 1. Exact match against ANY listed alternative
   for (const ans of answers) {
-    if (cleanInput === ans.toLowerCase()) return { isCorrect: true, correctedSpelling: null, isExact: true };
+    if (cleanInput === ans.toLowerCase()) {
+      return { isCorrect: true, isExact: true, matchedAnswer: ans };
+    }
   }
 
-  // 2. Strict numeric matching
-  if (/^\d+$/.test(cleanInput)) return { isCorrect: false, correctedSpelling: null, isExact: true };
+  // 2. Strict numeric matching (if input is a number, it must exactly match a numeric answer)
+  if (/^\d+$/.test(cleanInput)) {
+    return { isCorrect: false, isExact: true, matchedAnswer: null };
+  }
 
-  // 3. Fuzzy matching
+  // 3. Fuzzy matching for typos
   let bestMatch = null;
   let matchCount = 0;
 
@@ -77,11 +81,12 @@ function checkAnswer(input, answers) {
     }
   }
 
+  // Only accept if exactly one answer matches (prevents ambiguous corrections)
   if (matchCount === 1) {
-    return { isCorrect: true, correctedSpelling: bestMatch, isExact: false };
+    return { isCorrect: true, isExact: false, matchedAnswer: bestMatch };
   }
 
-  return { isCorrect: false, correctedSpelling: null, isExact: true };
+  return { isCorrect: false, isExact: true, matchedAnswer: null };
 }
 
 // --- Helper: Hint & Clue Matching ---
@@ -107,41 +112,60 @@ function getSpecificHint(input, hints) {
   return null;
 }
 
-// --- Helper: Route Generation ---
-function generateRoute(level, blocks) {
-  const targetLength = level === 1 ? 5 : 7;
-  const levelBlocks = Object.values(blocks).filter(b => b.level === level);
+// --- Helper: Route Generation (Strict Pathfinding) ---
+function findPaths(startId, targetLength, blocks, visited = new Set(), currentPath = []) {
+  if (currentPath.length === targetLength) return [currentPath];
+  const block = blocks[startId];
+  if (!block) return [];
   
-  // Try to find a path of the target length
-  const findPath = (startId, visited, path) => {
-    if (path.length === targetLength) return path;
-    const current = blocks[startId];
-    const links = current?.links || [];
-    const available = links.filter(id => blocks[id] && blocks[id].level === level && !visited.has(id));
-    
-    // Shuffle available links for randomness
-    available.sort(() => Math.random() - 0.5);
-
-    for (const nextId of available) {
+  const nextPaths = [];
+  for (const nextId of block.links) {
+    // Must follow links, stay on the same level, and not repeat blocks in this path
+    if (!visited.has(nextId) && blocks[nextId] && blocks[nextId].level === block.level) {
       visited.add(nextId);
-      path.push(nextId);
-      const result = findPath(nextId, visited, path);
-      if (result) return result;
-      path.pop();
+      nextPaths.push(...findPaths(nextId, targetLength, blocks, visited, [...currentPath, nextId]));
       visited.delete(nextId);
     }
-    return null;
-  };
+  }
+  return nextPaths;
+}
 
-  // Try starting from unseen blocks first
-  const starts = levelBlocks.map(b => b.id).sort(() => Math.random() - 0.5);
-  for (const startId of starts) {
-    const path = findPath(startId, new Set([startId]), [startId]);
-    if (path) return path;
+function generateRoute(level, blocks, seenIds) {
+  const targetLength = level === 1 ? 5 : 7;
+  const levelBlocks = Object.values(blocks).filter(b => b.level === level);
+  let bestPath = null;
+  let bestScore = -1;
+
+  // Find all valid paths of the exact target length
+  const allPaths = [];
+  for (const startBlock of levelBlocks) {
+    const paths = findPaths(startBlock.id, targetLength, blocks, new Set([startBlock.id]), [startBlock.id]);
+    allPaths.push(...paths);
   }
 
-  // Fallback: just return the first N blocks of this level if graph is too sparse
-  return levelBlocks.slice(0, targetLength).map(b => b.id);
+  // Score paths: heavily prefer unseen blocks, add randomness for ties
+  for (const path of allPaths) {
+    const unseenCount = path.filter(id => !seenIds.has(id)).length;
+    const score = unseenCount * 10 + Math.random(); 
+    if (score > bestScore) {
+      bestScore = score;
+      bestPath = path;
+    }
+  }
+  
+  return bestPath || [];
+}
+
+// --- Helper: Data Shape Validation ---
+function isValidHistory(data) {
+  if (!Array.isArray(data)) return false;
+  return data.every(item => 
+    item && typeof item === 'object' &&
+    typeof item.date === 'string' &&
+    (item.level === 1 || item.level === 2) &&
+    Array.isArray(item.correct) &&
+    Array.isArray(item.missed)
+  );
 }
 
 // --- Constants ---
@@ -149,13 +173,14 @@ const LS_KEY_HISTORY = 'lmk_history';
 const LS_KEY_META = 'lmk_meta';
 
 export default function useGame() {
-  const [gameState, setGameState] = useState('start'); // 'start', 'playing', 'correct', 'revealed', 'gameover'
+  const [gameState, setGameState] = useState('start');
   const [currentLevel, setCurrentLevel] = useState(1);
   const [route, setRoute] = useState([]);
   const [routeIndex, setRouteIndex] = useState(0);
   
   const [currentGameCorrect, setCurrentGameCorrect] = useState([]);
   const [currentGameMissed, setCurrentGameMissed] = useState([]);
+  const [lastPlayedBlockId, setLastPlayedBlockId] = useState(null);
   
   const [gameHistory, setGameHistory] = useState([]);
   const [streak, setStreak] = useState(0);
@@ -163,6 +188,7 @@ export default function useGame() {
   const [currentHint, setCurrentHint] = useState(null);
   const [clueIndex, setClueIndex] = useState(0);
   const [userInput, setUserInput] = useState(null);
+  const [isTypo, setIsTypo] = useState(false);
 
   // --- Initialization ---
   useEffect(() => {
@@ -172,8 +198,24 @@ export default function useGame() {
     try {
       const rawHistory = localStorage.getItem(LS_KEY_HISTORY);
       const rawMeta = localStorage.getItem(LS_KEY_META);
-      if (rawHistory) savedHistory = JSON.parse(rawHistory);
-      if (rawMeta) savedMeta = JSON.parse(rawMeta);
+      
+      const parsedHistory = rawHistory ? JSON.parse(rawHistory) : null;
+      const parsedMeta = rawMeta ? JSON.parse(rawMeta) : null;
+
+      // Validate shape, not just JSON syntax
+      if (isValidHistory(parsedHistory)) {
+        savedHistory = parsedHistory;
+      } else {
+        console.warn("Invalid history shape, discarding.");
+        localStorage.removeItem(LS_KEY_HISTORY);
+      }
+
+      if (parsedMeta && typeof parsedMeta.streak === 'number' && typeof parsedMeta.lastPlayed === 'string') {
+        savedMeta = parsedMeta;
+      } else {
+        console.warn("Invalid meta shape, discarding.");
+        localStorage.removeItem(LS_KEY_META);
+      }
     } catch (e) {
       console.warn("Corrupt localStorage data cleared.", e);
       localStorage.removeItem(LS_KEY_HISTORY);
@@ -186,17 +228,26 @@ export default function useGame() {
 
   // --- Actions ---
   const startGame = useCallback((level) => {
-    const newRoute = generateRoute(level, blocksData);
+    // Collect all seen IDs from history to prefer unseen blocks
+    const seenIds = new Set();
+    gameHistory.forEach(game => {
+      game.correct.forEach(id => seenIds.add(id));
+      game.missed.forEach(id => seenIds.add(id));
+    });
+
+    const newRoute = generateRoute(level, blocksData, seenIds);
     setCurrentLevel(level);
     setRoute(newRoute);
     setRouteIndex(0);
     setCurrentGameCorrect([]);
     setCurrentGameMissed([]);
+    setLastPlayedBlockId(null);
     setCurrentHint(null);
     setClueIndex(0);
     setUserInput(null);
+    setIsTypo(false);
     setGameState('playing');
-  }, []);
+  }, [gameHistory]);
 
   const saveMeta = useCallback((newStreak) => {
     try {
@@ -213,7 +264,8 @@ export default function useGame() {
     
     let newStreak = streak;
     if (lastPlayed !== today) {
-      if (lastPlayed === new Date(Date.now() - 86400000).toISOString().split('T')[0]) {
+      const yesterday = new Date(Date.now() - 86400000).toISOString().split('T')[0];
+      if (lastPlayed === yesterday) {
         newStreak += 1;
       } else {
         newStreak = 1;
@@ -249,20 +301,25 @@ export default function useGame() {
       setCurrentHint(null);
       setClueIndex(0);
       setUserInput(null);
+      setIsTypo(false);
       setGameState('playing');
     }
   }, [routeIndex, route.length, finishGame]);
 
   const submitAnswer = (input) => {
     if (gameState !== 'playing' || !route[routeIndex]) return;
-    const block = blocksData[route[routeIndex]];
+    const blockId = route[routeIndex];
+    const block = blocksData[blockId];
     const result = checkAnswer(input, block.answers);
+
+    setLastPlayedBlockId(blockId);
 
     if (result.isCorrect) {
       setUserInput(input);
+      setIsTypo(!result.isExact); // Only true if it was a fuzzy match
       
-      if (!currentGameCorrect.includes(block.id)) {
-        setCurrentGameCorrect(prev => [...prev, block.id]);
+      if (!currentGameCorrect.includes(blockId)) {
+        setCurrentGameCorrect(prev => [...prev, blockId]);
       }
       
       setGameState('correct');
@@ -271,7 +328,6 @@ export default function useGame() {
       if (specificHint) {
         setCurrentHint(specificHint);
       } else {
-        // Use progressive general clues
         const clues = block.generalClues || [];
         const currentClue = clues[Math.min(clueIndex, clues.length - 1)];
         setCurrentHint(currentClue || block.hints?.general || "Think about the clues in the taps.");
@@ -282,10 +338,11 @@ export default function useGame() {
 
   const teachMe = () => {
     if (gameState !== 'playing' || !route[routeIndex]) return;
-    const block = blocksData[route[routeIndex]];
+    const blockId = route[routeIndex];
+    setLastPlayedBlockId(blockId);
     
-    if (!currentGameMissed.includes(block.id)) {
-      setCurrentGameMissed(prev => [...prev, block.id]);
+    if (!currentGameMissed.includes(blockId)) {
+      setCurrentGameMissed(prev => [...prev, blockId]);
     }
     
     setGameState('revealed');
@@ -318,10 +375,12 @@ export default function useGame() {
     currentBlock,
     currentGameCorrect,
     currentGameMissed,
+    lastPlayedBlockId,
     gameHistory,
     streak,
     currentHint,
     userInput,
+    isTypo,
     startGame,
     submitAnswer,
     teachMe,

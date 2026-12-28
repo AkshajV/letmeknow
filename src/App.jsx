@@ -10,10 +10,12 @@ function App() {
     currentBlock,
     currentGameCorrect,
     currentGameMissed,
+    lastPlayedBlockId,
     gameHistory,
     streak,
     currentHint,
     userInput,
+    isTypo,
     startGame,
     submitAnswer,
     teachMe,
@@ -34,10 +36,8 @@ function App() {
 
   // 2. Closing Card (Game Over)
   if (gameState === 'gameover') {
-    // Find the last block played to display its story
-    const allVisited = [...currentGameCorrect, ...currentGameMissed];
-    const lastBlockId = allVisited[allVisited.length - 1];
-    const lastBlock = lastBlockId ? blocksData[lastBlockId] : null;
+    // Find the last block played to display its story and apply its theme
+    const lastBlock = lastPlayedBlockId ? blocksData[lastPlayedBlockId] : null;
 
     return (
       <ClosingCard 
@@ -61,6 +61,7 @@ function App() {
       gameState={gameState}
       currentHint={currentHint}
       userInput={userInput}
+      isTypo={isTypo}
       onSubmit={submitAnswer}
       onTeachMe={teachMe}
       onContinue={continueGame}

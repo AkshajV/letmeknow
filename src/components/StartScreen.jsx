@@ -1,15 +1,17 @@
 export default function StartScreen({ onStartGame, streak }) {
   return (
     <div className="start-screen theme-space">
-      <div className="app-container" style={{ alignItems: 'center', justifyContent: 'center' }}>
-        <h1 className="start-title">Let Me Know</h1>
+      <div className="app-container">
+        <h1 className="start-title">
+          <span className="sprite sprite-rocket"></span> Let Me Know
+        </h1>
         <p className="start-subtitle">
           Explore history and space, one question at a time.
         </p>
         
         {streak > 0 && (
           <div className="streak-badge">
-            🔥 {streak} day streak
+            <span className="sprite sprite-flame"></span> {streak} day streak
           </div>
         )}
 

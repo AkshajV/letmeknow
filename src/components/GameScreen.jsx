@@ -5,6 +5,7 @@ export default function GameScreen({
   gameState,
   currentHint,
   userInput,
+  isTypo,
   onSubmit,
   onTeachMe,
   onContinue
@@ -12,7 +13,7 @@ export default function GameScreen({
   const [input, setInput] = useState('');
   const [visibleTaps, setVisibleTaps] = useState([]);
 
-  // Animate taps. The parent component handles the key={currentBlockId} 
+  // Animate taps. The parent component handles the key={currentBlock.id} 
   // to force a complete remount for every new block.
   useEffect(() => {
     let index = 0;
@@ -73,8 +74,8 @@ export default function GameScreen({
                   <p className="answer-label">Correct!</p>
                   <p className="answer-text">
                     {canonicalAnswer}
-                    {/* Only show "you typed X" if it wasn't an exact match for the primary answer */}
-                    {userInput && userInput.toLowerCase().trim() !== currentBlock.answers[0].toLowerCase() && (
+                    {/* ONLY show "you typed X" if it was a corrected typo, never for exact alternatives */}
+                    {isTypo && userInput && (
                       <span className="correction-detail">, you typed {userInput}</span>
                     )}
                   </p>
