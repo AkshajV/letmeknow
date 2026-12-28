@@ -1,54 +1,56 @@
 # Let Me Know - Project Notes
 
-## Current Status: Milestone 1 Core Fixes Complete ✅
-The frontend game engine is robust. Answer checking uses advanced fuzzy matching (extra/missing letters, swapped neighbors, QWERTY neighbors). The UI flow requires a "Continue" button after correct answers, and block remounting prevents visual flashes.
+## Current Status: Milestone 2 Complete ✅
+The game now features a retro pixel aesthetic, two distinct levels (5 and 7 questions), unlimited guesses with progressive clues, and a persistent history/streak system. 
 
 ## Tech Stack
 - **Framework:** React 18 + Vite
 - **State Management:** Custom React Hooks (`useGame.js`)
 - **Data:** Local JSON (`blocks.json`) acting as a mock graph database
 - **Persistence:** `localStorage` with corruption safety (`try...catch`)
-- **Styling:** Vanilla CSS with CSS variables for theming (Mobile-first, responsive, pinch-zoom enabled)
+- **Styling:** Vanilla CSS with CSS variables, Google Fonts (VT323, Inter), and inline SVG sprites for themes.
 
 ## How to Run and Test
-1. Ensure you have Node.js installed.
-2. Run `npm install` (if you haven't already).
-3. Run `npm run dev` to start the local development server.
-4. Open the provided localhost URL (e.g., `http://localhost:5173`) in your browser.
+
+### Development
+1. Run `npm run dev` to start the local development server.
+2. Open the provided localhost URL (e.g., `http://localhost:5173`) in your browser.
+
+### Production Build
+To verify the final production build and check file sizes:
+1. Run `npm run build`.
+2. Run `npm run preview` to view the production build locally.
+3. Check the terminal output of the `build` command. It will list the file sizes (e.g., `dist/assets/index-xyz.css: 4.5 kB`, `dist/assets/index-abc.js: 45.2 kB`).
 
 ### Verification Steps ("Done When" Criteria)
-Run the following tests to verify the four specific fixes:
+Run the following tests to verify Milestone 2:
 
-1. **Advanced Autocorrect:**
-   - Go to Block A (Mars). Type `marss` (extra letter). It must be accepted and show "Mars, you typed marss".
-   - Type `mras` (swapped neighbors). It must be accepted and show "Mars, you typed mras".
-   - Type `msrs` (QWERTY neighbor 's' instead of 'a'). It must be accepted and show "Mars, you typed msrs".
-   - Type `cars` (two letters off). It must be **rejected**.
-   - Type `19` for Block C (December). It must be **rejected** (strict numeric).
-   - Type `golf` for Block E (She-wolf). It must be **rejected** (only 4 letters, no 1-typo allowance).
+1. **Route Length & Variety:**
+   - Play Level 1. It must have exactly 5 questions.
+   - Play Level 2. It must have exactly 7 questions.
+   - Play three games in a row on each level. The routes should vary (different starting blocks and paths).
+   - Ensure no block repeats within a single game.
 
-2. **Correct Answer Flow:**
-   - Answer a question correctly. The game must **not** advance automatically.
-   - It must show the correct answer and a "Continue" button.
-   - If autocorrected, it must show "Mars, you typed [your input]".
+2. **History & Streak:**
+   - Finish a game. Check the Closing Card for the history list.
+   - Refresh the page. The history and streak must survive.
+   - Open DevTools (F12) -> Application -> Local Storage. Manually change `lmk_history` to `broken_json{`. Refresh the page. The game should load normally without crashing.
 
-3. **Play Again vs Reset:**
-   - Play a game, miss a block, and reach the end.
-   - Click "Play Again". The game starts a new route, but the missed block remains in your global history.
-   - Click "Reset progress". The global history is wiped, and the game restarts fresh.
+3. **Mobile Usability:**
+   - Open DevTools (F12) and toggle the device toolbar (mobile view).
+   - Verify the game is readable, usable, and has **no sideways scrolling**.
+   - Verify you can pinch-to-zoom.
 
-4. **No Visual Flashes:**
-   - Answer a question quickly before the taps finish animating. Ensure the next question doesn't flash early.
-   - Type text into the input box, get it right, and click Continue. Ensure the typed text and strike counter are completely cleared when the next block loads.
+4. **Gameplay Mechanics:**
+   - Type a wrong answer. A general clue appears. Type another wrong answer. The clue should get stronger (progressive).
+   - Type an alternative answer (e.g., "10" for Block C, "wolf" for Block E). It must be accepted as correct, and the UI must **not** show the "you typed X" correction message.
+   - Verify that the Space and Rome themes never visually give away the answer before it is revealed.
 
-## Next Steps (Milestone 2: Visual Polish & Levels)
-- [ ] **Retro Aesthetic:** Integrate pixel-art fonts (e.g., VT323) and subtle CSS pixel-art/SVG thematic graphics.
-- [ ] **Start Screen:** Build a proper title screen with instructions and a "Begin" button.
-- [ ] **Level System:** Update `blocks.json` to include a `level` property. Modify `useGame.js` to filter links by level and track level progression.
-- [ ] **Visual Feedback:** Add subtle animations for correct (green pulse) and incorrect (screen shake) answers.
+5. **Content Check:**
+   - Search the `src/data/blocks.json` file for `<!-- CHECK -->`. These markers indicate new facts that need your manual verification before publishing.
 
-## Architecture Note for Future Backend
-When migrating from JSON to FastAPI + PostgreSQL:
-- `blocks.json` becomes a `blocks` table.
-- `answers` become a many-to-many `block_aliases` table for robust fuzzy matching.
-- `links` become an `edges` table to represent the graph.
+## Next Steps (Milestone 3: Backend Migration)
+- [ ] Set up Python FastAPI backend.
+- [ ] Set up PostgreSQL database.
+- [ ] Migrate `blocks.json` to database tables (`blocks`, `aliases`, `edges`).
+- [ ] Replace `localStorage` history with user accounts (optional, or keep it client-side for privacy).

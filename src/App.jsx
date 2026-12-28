@@ -1,16 +1,20 @@
 import useGame from './hooks/useGame';
+import blocksData from './data/blocks.json';
+import StartScreen from './components/StartScreen';
 import GameScreen from './components/GameScreen';
 import ClosingCard from './components/ClosingCard';
 
 function App() {
   const {
-    currentBlockId,
+    gameState,
     currentBlock,
+    currentGameCorrect,
     currentGameMissed,
-    strikes,
-    status,
+    gameHistory,
+    streak,
     currentHint,
     userInput,
+    startGame,
     submitAnswer,
     teachMe,
     continueGame,
@@ -18,26 +22,43 @@ function App() {
     resetProgress
   } = useGame();
 
-  // If the game is over (no more available blocks to visit), show the closing card
-  if (status === 'gameover') {
+  // 1. Start Screen
+  if (gameState === 'start') {
+    return (
+      <StartScreen 
+        onStartGame={startGame} 
+        streak={streak} 
+      />
+    );
+  }
+
+  // 2. Closing Card (Game Over)
+  if (gameState === 'gameover') {
+    // Find the last block played to display its story
+    const allVisited = [...currentGameCorrect, ...currentGameMissed];
+    const lastBlockId = allVisited[allVisited.length - 1];
+    const lastBlock = lastBlockId ? blocksData[lastBlockId] : null;
+
     return (
       <ClosingCard 
-        lastBlock={currentBlock}
+        lastBlock={lastBlock}
+        currentGameCorrect={currentGameCorrect}
         currentGameMissed={currentGameMissed}
+        gameHistory={gameHistory}
+        streak={streak}
         onPlayAgain={playAgain}
         onReset={resetProgress}
       />
     );
   }
 
-  // Otherwise, show the game screen. 
-  // The key prop forces a complete remount for every new block.
+  // 3. Game Screen (Playing, Correct, or Revealed)
+  // The key prop forces a complete remount for every new block to prevent flashes.
   return (
     <GameScreen
-      key={currentBlockId}
+      key={currentBlock?.id}
       currentBlock={currentBlock}
-      strikes={strikes}
-      status={status}
+      gameState={gameState}
       currentHint={currentHint}
       userInput={userInput}
       onSubmit={submitAnswer}

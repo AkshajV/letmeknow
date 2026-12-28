@@ -1,128 +1,327 @@
 {
   "A": {
+    "id": "A",
+    "level": 1,
     "theme": "space",
-    "taps": [
-      "A reddish dot in the night sky caught Roman eyes.",
-      "They named it after their god of war."
-    ],
+    "taps": ["A reddish dot in the night sky caught Roman eyes.", "They named it after their god of war."],
     "question": "Which planet is it?",
     "answers": ["mars"],
-    "links": ["B", "F"],
-    "hints": {
-      "venus": "Venus is named for the goddess of love.",
-      "jupiter": "Jupiter honours the king of the gods, not the warrior.",
-      "mercury": "Mercury is the quick messenger, not a fighter.",
-      "general": "Look for the fourth planet from the sun."
-    },
+    "links": ["B", "F", "H"],
+    "hints": { "venus": "Venus is named for the goddess of love.", "jupiter": "Jupiter honours the king of the gods.", "general": "Look for the fourth planet from the sun." },
+    "generalClues": ["It is a planet in our solar system.", "It is known as the Red Planet.", "Its name starts with M."],
     "source": "",
-    "story": "To the Romans, Mars was more than a war god. They called him the father of Rome's founder, and each March his dancing priests, the Salii, paraded through the city with sacred shields. One shield was said to have fallen from the sky."
+    "story": "To the Romans, Mars was more than a war god. They called him the father of Rome's founder, and each March his dancing priests, the Salii, paraded through the city with sacred shields. <!-- CHECK -->"
   },
   "B": {
+    "id": "B",
+    "level": 1,
     "theme": "rome",
-    "taps": [
-      "The war god got a planet.",
-      "He also got a place in your calendar."
-    ],
+    "taps": ["The war god got a planet.", "He also got a place in your calendar."],
     "question": "Which month is named after him?",
     "answers": ["march"],
-    "links": ["C", "D"],
-    "hints": {
-      "january": "January honours Janus, god of doorways and beginnings.",
-      "february": "February comes from februa, a cleansing ritual.",
-      "may": "May is usually linked to Maia, a goddess of growth.",
-      "general": "It is the third month of the year today."
-    },
+    "links": ["C", "D", "I"],
+    "hints": { "january": "January honours Janus.", "february": "February comes from februa.", "general": "It is the third month of the year today." },
+    "generalClues": ["It is a month in the year.", "It is in the first half of the year.", "It is the third month."],
     "source": "",
-    "story": "March opened the season for war, as the weather let armies move again. It was also the first month of the old Roman year, so Mars quite literally got things started."
+    "story": "March opened the season for war, as the weather let armies move again. It was also the first month of the old Roman year, so Mars quite literally got things started. <!-- CHECK -->"
   },
   "C": {
+    "id": "C",
+    "level": 1,
     "theme": "rome",
-    "taps": [
-      "The old Roman year started in March.",
-      "That left a clue in a later month's name."
-    ],
+    "taps": ["The old Roman year started in March.", "That left a clue in a later month's name."],
     "question": "What number does the \"Dec\" in December stand for?",
     "answers": ["ten", "10"],
-    "links": ["D"],
-    "hints": {
-      "eight": "Eight is the \"Oct\" in October.",
-      "nine": "Nine is the \"Nov\" in November.",
-      "twelve": "Twelve is December's place today, but count from March.",
-      "general": "Think about the prefix 'deca' or 'decem'."
-    },
+    "links": ["D", "J"],
+    "hints": { "eight": "Eight is the \"Oct\" in October.", "nine": "Nine is the \"Nov\" in November.", "general": "Think about the prefix 'deca' or 'decem'." },
+    "generalClues": ["It is a number.", "It is less than twelve.", "It is ten."],
     "source": "",
-    "story": "The early Roman year had only ten months, March to December. The dead of winter simply went uncounted. January and February were added later, a change traditionally credited to King Numa."
+    "story": "The early Roman year had only ten months, March to December. The dead of winter simply went uncounted. January and February were added later, a change traditionally credited to King Numa. <!-- CHECK -->"
   },
   "D": {
+    "id": "D",
+    "level": 1,
     "theme": "rome",
-    "taps": [
-      "Rome told a story about its own birth.",
-      "Its founder was a son of Mars, with a twin."
-    ],
+    "taps": ["Rome told a story about its own birth.", "Its founder was a son of Mars, with a twin."],
     "question": "Who were the twins?",
     "answers": ["romulus and remus", "remus and romulus"],
-    "links": ["E"],
-    "hints": {
-      "castor and pollux": "Castor and Pollux are linked to the Gemini stars.",
-      "apollo and diana": "Apollo and Diana were children of Jupiter.",
-      "cain and abel": "Cain and Abel come from the Book of Genesis.",
-      "general": "Their names both start with R."
-    },
+    "links": ["E", "K"],
+    "hints": { "castor and pollux": "Castor and Pollux are linked to the Gemini stars.", "apollo and diana": "Apollo and Diana were children of Jupiter.", "general": "Their names both start with R." },
+    "generalClues": ["They are two people.", "They are brothers.", "Their names are Romulus and Remus."],
     "source": "",
-    "story": "Romulus and Remus argued over where to build their city and looked to birds for a sign. Remus saw six vultures, then Romulus saw twelve. The quarrel ended with Remus dead and the city named Rome."
+    "story": "Romulus and Remus argued over where to build their city and looked to birds for a sign. Remus saw six vultures, then Romulus saw twelve. The quarrel ended with Remus dead and the city named Rome. <!-- CHECK -->"
   },
   "E": {
+    "id": "E",
+    "level": 1,
     "theme": "rome",
-    "taps": [
-      "The baby twins were left by the river Tiber.",
-      "Legend says an animal saved and fed them."
-    ],
+    "taps": ["The baby twins were left by the river Tiber.", "Legend says an animal saved and fed them."],
     "question": "Which animal?",
     "answers": ["a she-wolf", "she-wolf", "wolf"],
-    "links": [],
-    "hints": {
-      "bears": "Bears were tied to Artemis in Greek myth.",
-      "deer": "Deer were Diana's sacred animals.",
-      "eagle": "The eagle was Jupiter's bird and could not nurse a baby.",
-      "general": "It is a canine, often depicted in statues of Rome."
-    },
+    "links": ["L"],
+    "hints": { "bears": "Bears were tied to Artemis.", "deer": "Deer were Diana’s sacred animals.", "general": "It is a canine." },
+    "generalClues": ["It is a wild animal.", "It is a predator.", "It is a wolf."],
     "source": "",
-    "story": "Rome's famous bronze she-wolf did not always have twins under her. The two babies were added many centuries after the wolf was made, probably in the 1400s."
+    "story": "Rome's famous bronze she-wolf did not always have twins under her. The two babies were added many centuries after the wolf was made, probably in the 1400s. <!-- CHECK -->"
   },
   "F": {
+    "id": "F",
+    "level": 1,
     "theme": "rome",
-    "taps": [
-      "The Romans matched their gods with Greek ones.",
-      "Mars had a fiercer Greek partner."
-    ],
+    "taps": ["The Romans matched their gods with Greek ones.", "Mars had a fiercer Greek partner."],
     "question": "Who was he?",
     "answers": ["ares"],
-    "links": ["G"],
-    "hints": {
-      "apollo": "Apollo looked after music and prophecy.",
-      "hermes": "Hermes carried messages between gods.",
-      "hades": "Hades ruled the underworld.",
-      "general": "His name starts with A."
-    },
+    "links": ["G", "M"],
+    "hints": { "apollo": "Apollo looked after music.", "hermes": "Hermes carried messages.", "general": "His name starts with A." },
+    "generalClues": ["He is a Greek god.", "He is associated with war.", "His name is Ares."],
     "source": "",
-    "story": "The Greeks were far less fond of their war god than the Romans were. In the Iliad, Zeus tells Ares he is the most hateful of the gods, after the mortal Diomedes, helped by Athena, wounds him."
+    "story": "The Greeks were far less fond of their war god than the Romans were. In the Iliad, Zeus tells Ares he is the most hateful of the gods, after the mortal Diomedes, helped by Athena, wounds him. <!-- CHECK -->"
   },
   "G": {
+    "id": "G",
+    "level": 1,
     "theme": "space",
-    "taps": [
-      "Mars has two small moons.",
-      "They are named for companions of the war god, meaning fear and dread."
-    ],
+    "taps": ["Mars has two small moons.", "They are named for companions of the war god, meaning fear and dread."],
     "question": "What are the moons called?",
     "answers": ["phobos and deimos", "deimos and phobos"],
     "links": [],
-    "hints": {
-      "io and europa": "Io and Europa circle Jupiter.",
-      "titan and rhea": "Titan and Rhea circle Saturn.",
-      "oberon and titania": "Oberon and Titania circle Uranus.",
-      "general": "They are named after the sons of Ares."
-    },
+    "hints": { "io and europa": "Io and Europa circle Jupiter.", "titan and rhea": "Titan and Rhea circle Saturn.", "general": "They are named after the sons of Ares." },
+    "generalClues": ["They are two moons.", "Their names are Greek words.", "They are Phobos and Deimos."],
     "source": "",
-    "story": "Mars's moons were discovered in 1877 by Asaph Hall. An Eton schoolteacher, Henry Madan, suggested the names Phobos and Deimos, taken from the Iliad."
+    "story": "Mars's moons were discovered in 1877 by Asaph Hall. An Eton schoolteacher, Henry Madan, suggested the names Phobos and Deimos, taken from the Iliad. <!-- CHECK -->"
+  },
+  "H": {
+    "id": "H",
+    "level": 1,
+    "theme": "space",
+    "taps": ["This planet is famous for its rings.", "It is the sixth planet from the Sun."],
+    "question": "Which planet?",
+    "answers": ["saturn"],
+    "links": ["G"],
+    "hints": { "jupiter": "Jupiter is the largest.", "uranus": "Uranus is tilted on its side.", "general": "It is a gas giant." },
+    "generalClues": ["It is a planet.", "It has prominent rings.", "It is Saturn."],
+    "source": "",
+    "story": "Saturn's rings are made mostly of ice particles, with a smaller amount of rocky debris and dust. <!-- CHECK -->"
+  },
+  "I": {
+    "id": "I",
+    "level": 1,
+    "theme": "rome",
+    "taps": ["This god was the king of the Roman gods.", "He ruled from Mount Olympus."],
+    "question": "Who was he?",
+    "answers": ["jupiter"],
+    "links": ["C"],
+    "hints": { "mars": "Mars was the god of war.", "apollo": "Apollo was the god of the sun.", "general": "His name is shared with a planet." },
+    "generalClues": ["He is a Roman god.", "He is the king of the gods.", "He is Jupiter."],
+    "source": "",
+    "story": "Jupiter was the sky and thunder god in ancient Roman religion and myth. <!-- CHECK -->"
+  },
+  "J": {
+    "id": "J",
+    "level": 1,
+    "theme": "rome",
+    "taps": ["This month was named after the first Roman emperor.", "It was originally called Sextilis."],
+    "question": "Which month?",
+    "answers": ["august"],
+    "links": ["B"],
+    "hints": { "july": "July was named after Julius Caesar.", "september": "September was the seventh month.", "general": "It is the eighth month." },
+    "generalClues": ["It is a month.", "It is in the summer.", "It is August."],
+    "source": "",
+    "story": "August was named in honour of Augustus Caesar, the first Roman emperor. <!-- CHECK -->"
+  },
+  "K": {
+    "id": "K",
+    "level": 1,
+    "theme": "rome",
+    "taps": ["This river flows through the city of Rome.", "The twins were found on its banks."],
+    "question": "Which river?",
+    "answers": ["tiber"],
+    "links": ["E"],
+    "hints": { "nile": "The Nile is in Egypt.", "thames": "The Thames is in London.", "general": "It is in Italy." },
+    "generalClues": ["It is a river.", "It is in Rome.", "It is the Tiber."],
+    "source": "",
+    "story": "The Tiber is the third-longest river in Italy, rising in the Apennine Mountains. <!-- CHECK -->"
+  },
+  "L": {
+    "id": "L",
+    "level": 1,
+    "theme": "rome",
+    "taps": ["This was the central public space in ancient Rome.", "It was the site of temples, basilicas, and public speeches."],
+    "question": "What was it called?",
+    "answers": ["roman forum", "forum"],
+    "links": ["D"],
+    "hints": { "colosseum": "The Colosseum was an amphitheatre.", "pantheon": "The Pantheon was a temple.", "general": "It was a public square." },
+    "generalClues": ["It was a place in Rome.", "It was a public space.", "It was the Roman Forum."],
+    "source": "",
+    "story": "The Roman Forum was the centre of daily life in Rome for centuries. <!-- CHECK -->"
+  },
+  "M": {
+    "id": "M",
+    "level": 1,
+    "theme": "space",
+    "taps": ["This is the largest planet in our solar system.", "It is a gas giant."],
+    "question": "Which planet?",
+    "answers": ["jupiter"],
+    "links": ["H"],
+    "hints": { "saturn": "Saturn has rings.", "mars": "Mars is the red planet.", "general": "It is named after a Roman god." },
+    "generalClues": ["It is a planet.", "It is the largest.", "It is Jupiter."],
+    "source": "",
+    "story": "Jupiter is so large that all the other planets in the solar system could fit inside it. <!-- CHECK -->"
+  },
+  "N": {
+    "id": "N",
+    "level": 2,
+    "theme": "space",
+    "taps": ["This planet rotates on its side.", "Its axis is tilted at 98 degrees."],
+    "question": "Which planet?",
+    "answers": ["uranus"],
+    "links": ["O", "P"],
+    "hints": { "neptune": "Neptune is the furthest.", "saturn": "Saturn has rings.", "general": "It is an ice giant." },
+    "generalClues": ["It is a planet.", "It has an extreme axial tilt.", "It is Uranus."],
+    "source": "",
+    "story": "Uranus was the first planet discovered with a telescope, by William Herschel in 1781. <!-- CHECK -->"
+  },
+  "O": {
+    "id": "O",
+    "level": 2,
+    "theme": "space",
+    "taps": ["This is the furthest planet from the Sun.", "It is an ice giant."],
+    "question": "Which planet?",
+    "answers": ["neptune"],
+    "links": ["N"],
+    "hints": { "uranus": "Uranus is tilted.", "pluto": "Pluto is a dwarf planet.", "general": "It is blue." },
+    "generalClues": ["It is a planet.", "It is very far away.", "It is Neptune."],
+    "source": "",
+    "story": "Neptune was the first planet found by mathematical prediction rather than by observation. <!-- CHECK -->"
+  },
+  "P": {
+    "id": "P",
+    "level": 2,
+    "theme": "space",
+    "taps": ["This dwarf planet was reclassified in 2006.", "It is located in the Kuiper belt."],
+    "question": "Which dwarf planet?",
+    "answers": ["pluto"],
+    "links": ["O"],
+    "hints": { "ceres": "Ceres is in the asteroid belt.", "eris": "Eris is another dwarf planet.", "general": "It was once the ninth planet." },
+    "generalClues": ["It is a celestial body.", "It is in the Kuiper belt.", "It is Pluto."],
+    "source": "",
+    "story": "Pluto was discovered by Clyde Tombaugh in 1930 and was considered the ninth planet until 2006. <!-- CHECK -->"
+  },
+  "Q": {
+    "id": "Q",
+    "level": 2,
+    "theme": "rome",
+    "taps": ["This Roman general crossed the Rubicon.", "He said 'The die is cast'."],
+    "question": "Who was he?",
+    "answers": ["julius caesar", "caesar"],
+    "links": ["R", "S"],
+    "hints": { "pompey": "Pompey was his rival.", "augustus": "Augustus was his heir.", "general": "He was a dictator." },
+    "generalClues": ["He was a Roman leader.", "He crossed a river.", "He is Julius Caesar."],
+    "source": "",
+    "story": "Caesar's crossing of the Rubicon in 49 BC led to civil war and the end of the Roman Republic. <!-- CHECK -->"
+  },
+  "R": {
+    "id": "R",
+    "level": 2,
+    "theme": "rome",
+    "taps": ["This was the first Roman emperor.", "He established the Principate."],
+    "question": "Who was he?",
+    "answers": ["augustus", "octavian"],
+    "links": ["Q"],
+    "hints": { "nero": "Nero was a later emperor.", "tiberius": "Tiberius was his successor.", "general": "He was Caesar's heir." },
+    "generalClues": ["He was a Roman leader.", "He was the first emperor.", "He is Augustus."],
+    "source": "",
+    "story": "Augustus ruled from 27 BC until his death in AD 14, establishing the Roman Empire. <!-- CHECK -->"
+  },
+  "S": {
+    "id": "S",
+    "level": 2,
+    "theme": "rome",
+    "taps": ["This volcano destroyed a Roman city in 79 AD.", "It is located near Naples."],
+    "question": "Which volcano?",
+    "answers": ["vesuvius"],
+    "links": ["T"],
+    "hints": { "etna": "Etna is in Sicily.", "stromboli": "Stromboli is also in Italy.", "general": "It destroyed Pompeii." },
+    "generalClues": ["It is a volcano.", "It is in Italy.", "It is Vesuvius."],
+    "source": "",
+    "story": "The eruption of Mount Vesuvius buried the cities of Pompeii and Herculaneum. <!-- CHECK -->"
+  },
+  "T": {
+    "id": "T",
+    "level": 2,
+    "theme": "rome",
+    "taps": ["This city was buried by a volcano.", "It was rediscovered in the 18th century."],
+    "question": "Which city?",
+    "answers": ["pompeii"],
+    "links": ["S"],
+    "hints": { "herculaneum": "Herculaneum was also buried.", "rome": "Rome was not buried.", "general": "It was a Roman city." },
+    "generalClues": ["It is a city.", "It was buried.", "It is Pompeii."],
+    "source": "",
+    "story": "Pompeii was a thriving Roman city before it was destroyed by the eruption of Mount Vesuvius. <!-- CHECK -->"
+  },
+  "U": {
+    "id": "U",
+    "level": 2,
+    "theme": "rome",
+    "taps": ["This was the border of the Roman Empire in Britain.", "It was built by an emperor."],
+    "question": "What was it called?",
+    "answers": ["hadrian's wall", "hadrians wall"],
+    "links": ["V"],
+    "hints": { "antonine wall": "The Antonine Wall was further north.", "limes": "Limes was the general border.", "general": "It is in northern England." },
+    "generalClues": ["It is a structure.", "It is a wall.", "It is Hadrian's Wall."],
+    "source": "",
+    "story": "Hadrian's Wall was built starting in 122 AD to mark the northern limit of Roman Britain. <!-- CHECK -->"
+  },
+  "V": {
+    "id": "V",
+    "level": 2,
+    "theme": "rome",
+    "taps": ["This emperor built a wall in Britain.", "He was known for his travels."],
+    "question": "Who was he?",
+    "answers": ["hadrian"],
+    "links": ["U"],
+    "hints": { "trajan": "Trajan was his predecessor.", "antoninus pius": "Antoninus Pius was his successor.", "general": "His name starts with H." },
+    "generalClues": ["He was an emperor.", "He built a wall.", "He is Hadrian."],
+    "source": "",
+    "story": "Hadrian was a philhellene and spent much of his reign traveling the empire. <!-- CHECK -->"
+  },
+  "W": {
+    "id": "W",
+    "level": 2,
+    "theme": "space",
+    "taps": ["This is the closest star to Earth.", "It is a G-type main-sequence star."],
+    "question": "What is it?",
+    "answers": ["the sun", "sun"],
+    "links": ["X"],
+    "hints": { "proxima centauri": "Proxima Centauri is the closest star system.", "sirius": "Sirius is the brightest.", "general": "It is in our solar system." },
+    "generalClues": ["It is a star.", "It gives us light.", "It is the Sun."],
+    "source": "",
+    "story": "The Sun accounts for 99.86% of the mass in the solar system. <!-- CHECK -->"
+  },
+  "X": {
+    "id": "X",
+    "level": 2,
+    "theme": "space",
+    "taps": ["This is the closest star system to our Sun.", "It is a triple star system."],
+    "question": "What is it called?",
+    "answers": ["alpha centauri", "proxima centauri"],
+    "links": ["W"],
+    "hints": { "sirius": "Sirius is the brightest.", "betelgeuse": "Betelgeuse is a red supergiant.", "general": "It is about 4 light-years away." },
+    "generalClues": ["It is a star system.", "It is the closest.", "It is Alpha Centauri."],
+    "source": "",
+    "story": "Alpha Centauri is a triple star system, with Proxima Centauri being the closest of the three to Earth. <!-- CHECK -->"
+  },
+  "Y": {
+    "id": "Y",
+    "level": 2,
+    "theme": "space",
+    "taps": ["This galaxy is on a collision course with the Milky Way.", "It is the nearest major galaxy."],
+    "question": "Which galaxy?",
+    "answers": ["andromeda"],
+    "links": ["X"],
+    "hints": { "triangulum": "Triangulum is another nearby galaxy.", "whirlpool": "The Whirlpool Galaxy is interacting.", "general": "It is named after a constellation." },
+    "generalClues": ["It is a galaxy.", "It is approaching us.", "It is Andromeda."],
+    "source": "",
+    "story": "The Andromeda Galaxy is expected to collide with the Milky Way in about 4.5 billion years. <!-- CHECK -->"
   }
 }

@@ -20,29 +20,23 @@ function getDistance(a, b) {
 // --- Helper: Advanced Word Matching ---
 function checkMatch(input, target) {
   if (input === target) return { match: true };
-  
-  // Extra letter
   if (input.length === target.length + 1) {
     for (let i = 0; i < input.length; i++) {
       if (input.slice(0, i) + input.slice(i + 1) === target) return { match: true };
     }
   }
-  // Missing letter
   if (input.length === target.length - 1) {
     for (let i = 0; i < target.length; i++) {
       if (target.slice(0, i) + target.slice(i + 1) === input) return { match: true };
     }
   }
-  // Same length checks
   if (input.length === target.length) {
-    // Swapped neighbours
     for (let i = 0; i < input.length - 1; i++) {
       if (input[i] !== input[i + 1]) {
         const swapped = input.slice(0, i) + input[i + 1] + input[i] + input.slice(i + 2);
         if (swapped === target) return { match: true };
       }
     }
-    // QWERTY neighbour
     const qwerty = {
       q: 'w', w: 'qe', e: 'wr', r: 'et', t: 'ry', y: 'tu', u: 'yi', i: 'uo', o: 'ip', p: 'o',
       a: 'sq', s: 'awd', d: 'sef', f: 'dgr', g: 'fht', h: 'gjy', j: 'hku', k: 'jli', l: 'ko',
@@ -53,7 +47,6 @@ function checkMatch(input, target) {
         if (input.slice(0, i) + target[i] + input.slice(i + 1) === target) return { match: true };
       }
     }
-    // Length >= 6 any one-letter mistake
     if (target.length >= 6 && getDistance(input, target) === 1) return { match: true };
   }
   return { match: false };
@@ -64,7 +57,7 @@ function checkAnswer(input, answers) {
   const cleanInput = input.toLowerCase().trim();
   if (!cleanInput) return { isCorrect: false, correctedSpelling: null, isExact: true };
 
-  // 1. Exact match
+  // 1. Exact match (handles alternatives like "10" or "wolf")
   for (const ans of answers) {
     if (cleanInput === ans.toLowerCase()) return { isCorrect: true, correctedSpelling: null, isExact: true };
   }
@@ -84,7 +77,6 @@ function checkAnswer(input, answers) {
     }
   }
 
-  // Only accept if exactly one answer matches (prevents ambiguous corrections)
   if (matchCount === 1) {
     return { isCorrect: true, correctedSpelling: bestMatch, isExact: false };
   }
@@ -92,12 +84,12 @@ function checkAnswer(input, answers) {
   return { isCorrect: false, correctedSpelling: null, isExact: true };
 }
 
-// --- Helper: Hint Matching ---
+// --- Helper: Hint & Clue Matching ---
 function normalizeHint(text) {
   return text.toLowerCase().trim().replace(/\s+/g, ' ').replace(/^(a|an|the)\s+/, '').replace(/s$/, '');
 }
 
-function getHint(input, hints) {
+function getSpecificHint(input, hints) {
   const cleanInput = normalizeHint(input);
   let bestKey = null;
   let matchCount = 0;
@@ -112,192 +104,225 @@ function getHint(input, hints) {
   }
 
   if (matchCount === 1) return hints[bestKey];
-  return hints.general || "Think about the clues in the taps.";
+  return null;
 }
 
-// --- Helper: Calculate longest path ---
-function getLongestPath(startId, blocks) {
-  let maxLen = 0;
-  const dfs = (id, visited) => {
-    if (visited.size > maxLen) maxLen = visited.size;
-    const links = blocks[id]?.links || [];
-    for (const nextId of links) {
-      if (!visited.has(nextId)) {
-        visited.add(nextId);
-        dfs(nextId, visited);
-        visited.delete(nextId);
-      }
+// --- Helper: Route Generation ---
+function generateRoute(level, blocks) {
+  const targetLength = level === 1 ? 5 : 7;
+  const levelBlocks = Object.values(blocks).filter(b => b.level === level);
+  
+  // Try to find a path of the target length
+  const findPath = (startId, visited, path) => {
+    if (path.length === targetLength) return path;
+    const current = blocks[startId];
+    const links = current?.links || [];
+    const available = links.filter(id => blocks[id] && blocks[id].level === level && !visited.has(id));
+    
+    // Shuffle available links for randomness
+    available.sort(() => Math.random() - 0.5);
+
+    for (const nextId of available) {
+      visited.add(nextId);
+      path.push(nextId);
+      const result = findPath(nextId, visited, path);
+      if (result) return result;
+      path.pop();
+      visited.delete(nextId);
     }
+    return null;
   };
-  dfs(startId, new Set([startId]));
-  return maxLen;
+
+  // Try starting from unseen blocks first
+  const starts = levelBlocks.map(b => b.id).sort(() => Math.random() - 0.5);
+  for (const startId of starts) {
+    const path = findPath(startId, new Set([startId]), [startId]);
+    if (path) return path;
+  }
+
+  // Fallback: just return the first N blocks of this level if graph is too sparse
+  return levelBlocks.slice(0, targetLength).map(b => b.id);
 }
 
 // --- Constants ---
-const LS_KEY_SEEN = 'lmk_seen_blocks';
-const LS_KEY_MISSED = 'lmk_missed_blocks';
+const LS_KEY_HISTORY = 'lmk_history';
+const LS_KEY_META = 'lmk_meta';
 
 export default function useGame() {
-  const [currentBlockId, setCurrentBlockId] = useState(null);
-  const [currentGameVisited, setCurrentGameVisited] = useState(new Set());
+  const [gameState, setGameState] = useState('start'); // 'start', 'playing', 'correct', 'revealed', 'gameover'
+  const [currentLevel, setCurrentLevel] = useState(1);
+  const [route, setRoute] = useState([]);
+  const [routeIndex, setRouteIndex] = useState(0);
+  
+  const [currentGameCorrect, setCurrentGameCorrect] = useState([]);
   const [currentGameMissed, setCurrentGameMissed] = useState([]);
   
-  const [globalSeen, setGlobalSeen] = useState(new Set());
-  const [globalMissed, setGlobalMissed] = useState(new Set());
+  const [gameHistory, setGameHistory] = useState([]);
+  const [streak, setStreak] = useState(0);
   
-  const [strikes, setStrikes] = useState(0);
-  const [status, setStatus] = useState('playing'); // 'playing' | 'correct' | 'revealed' | 'gameover'
   const [currentHint, setCurrentHint] = useState(null);
-  const [userInput, setUserInput] = useState(null); // Stores what they typed for the "you typed X" message
+  const [clueIndex, setClueIndex] = useState(0);
+  const [userInput, setUserInput] = useState(null);
 
-  const validStartBlocks = useMemo(() => {
-    return Object.keys(blocksData).filter(id => getLongestPath(id, blocksData) >= 3);
-  }, []);
-
+  // --- Initialization ---
   useEffect(() => {
-    let savedSeen = new Set();
-    let savedMissed = new Set();
+    let savedHistory = [];
+    let savedMeta = { streak: 0, lastPlayed: null };
+    
     try {
-      const rawSeen = localStorage.getItem(LS_KEY_SEEN);
-      const rawMissed = localStorage.getItem(LS_KEY_MISSED);
-      if (rawSeen) savedSeen = new Set(JSON.parse(rawSeen));
-      if (rawMissed) savedMissed = new Set(JSON.parse(rawMissed));
+      const rawHistory = localStorage.getItem(LS_KEY_HISTORY);
+      const rawMeta = localStorage.getItem(LS_KEY_META);
+      if (rawHistory) savedHistory = JSON.parse(rawHistory);
+      if (rawMeta) savedMeta = JSON.parse(rawMeta);
     } catch (e) {
       console.warn("Corrupt localStorage data cleared.", e);
-      localStorage.removeItem(LS_KEY_SEEN);
-      localStorage.removeItem(LS_KEY_MISSED);
+      localStorage.removeItem(LS_KEY_HISTORY);
+      localStorage.removeItem(LS_KEY_META);
     }
 
-    setGlobalSeen(savedSeen);
-    setGlobalMissed(savedMissed);
+    setGameHistory(savedHistory);
+    setStreak(savedMeta.streak || 0);
+  }, []);
 
-    const unseenStarts = validStartBlocks.filter(id => !savedSeen.has(id));
-    const pool = unseenStarts.length > 0 ? unseenStarts : validStartBlocks;
-    const startId = pool[Math.floor(Math.random() * pool.length)];
+  // --- Actions ---
+  const startGame = useCallback((level) => {
+    const newRoute = generateRoute(level, blocksData);
+    setCurrentLevel(level);
+    setRoute(newRoute);
+    setRouteIndex(0);
+    setCurrentGameCorrect([]);
+    setCurrentGameMissed([]);
+    setCurrentHint(null);
+    setClueIndex(0);
+    setUserInput(null);
+    setGameState('playing');
+  }, []);
 
-    setCurrentBlockId(startId);
-    setCurrentGameVisited(new Set([startId]));
-  }, [validStartBlocks]);
-
-  const saveProgress = useCallback((newSeen, newMissed) => {
+  const saveMeta = useCallback((newStreak) => {
     try {
-      localStorage.setItem(LS_KEY_SEEN, JSON.stringify([...newSeen]));
-      localStorage.setItem(LS_KEY_MISSED, JSON.stringify([...newMissed]));
+      const today = new Date().toISOString().split('T')[0];
+      localStorage.setItem(LS_KEY_META, JSON.stringify({ streak: newStreak, lastPlayed: today }));
     } catch (e) {
-      console.warn("Failed to save to localStorage", e);
+      console.warn("Failed to save meta", e);
     }
   }, []);
 
-  const findNextBlock = useCallback((currentId, visited) => {
-    const links = blocksData[currentId]?.links || [];
-    const availableLinks = links.filter(id => !visited.has(id));
-
-    if (availableLinks.length === 0) {
-      setStatus('gameover');
-      return;
+  const finishGame = useCallback(() => {
+    const today = new Date().toISOString().split('T')[0];
+    const lastPlayed = gameHistory.length > 0 ? gameHistory[gameHistory.length - 1].date : null;
+    
+    let newStreak = streak;
+    if (lastPlayed !== today) {
+      if (lastPlayed === new Date(Date.now() - 86400000).toISOString().split('T')[0]) {
+        newStreak += 1;
+      } else {
+        newStreak = 1;
+      }
     }
 
-    const unseenLinks = availableLinks.filter(id => !globalSeen.has(id));
-    const pool = unseenLinks.length > 0 ? unseenLinks : availableLinks;
-    const nextId = pool[Math.floor(Math.random() * pool.length)];
+    const newHistoryEntry = {
+      date: today,
+      level: currentLevel,
+      correct: currentGameCorrect,
+      missed: currentGameMissed
+    };
 
-    setCurrentBlockId(nextId);
-    setCurrentGameVisited(prev => new Set([...prev, nextId]));
-    setStrikes(0);
-    setCurrentHint(null);
-    setUserInput(null);
-    setStatus('playing');
-  }, [globalSeen]);
+    const newHistory = [...gameHistory, newHistoryEntry];
+    setGameHistory(newHistory);
+    setStreak(newStreak);
+    
+    try {
+      localStorage.setItem(LS_KEY_HISTORY, JSON.stringify(newHistory));
+      saveMeta(newStreak);
+    } catch (e) {
+      console.warn("Failed to save history", e);
+    }
+
+    setGameState('gameover');
+  }, [currentLevel, currentGameCorrect, currentGameMissed, gameHistory, streak, saveMeta]);
+
+  const moveToNextBlock = useCallback(() => {
+    if (routeIndex + 1 >= route.length) {
+      finishGame();
+    } else {
+      setRouteIndex(prev => prev + 1);
+      setCurrentHint(null);
+      setClueIndex(0);
+      setUserInput(null);
+      setGameState('playing');
+    }
+  }, [routeIndex, route.length, finishGame]);
 
   const submitAnswer = (input) => {
-    if (status !== 'playing' || !currentBlockId) return;
-    const block = blocksData[currentBlockId];
+    if (gameState !== 'playing' || !route[routeIndex]) return;
+    const block = blocksData[route[routeIndex]];
     const result = checkAnswer(input, block.answers);
 
     if (result.isCorrect) {
-      setUserInput(input); // Store what they typed
-      setStatus('correct');
+      setUserInput(input);
       
-      // Mark as seen immediately so it doesn't repeat if they refresh
-      const newSeen = new Set(globalSeen);
-      newSeen.add(currentBlockId);
-      setGlobalSeen(newSeen);
-      saveProgress(newSeen, globalMissed);
+      if (!currentGameCorrect.includes(block.id)) {
+        setCurrentGameCorrect(prev => [...prev, block.id]);
+      }
+      
+      setGameState('correct');
     } else {
-      const newStrikes = strikes + 1;
-      setStrikes(newStrikes);
-      setCurrentHint(getHint(input, block.hints));
-
-      if (newStrikes >= 2) {
-        const newMissedGlobal = new Set(globalMissed);
-        newMissedGlobal.add(currentBlockId);
-        setGlobalMissed(newMissedGlobal);
-        
-        const newSeen = new Set(globalSeen);
-        newSeen.add(currentBlockId);
-        setGlobalSeen(newSeen);
-        
-        setCurrentGameMissed(prev => [...prev, currentBlockId]);
-        saveProgress(newSeen, newMissedGlobal);
-        setStatus('revealed');
+      const specificHint = getSpecificHint(input, block.hints);
+      if (specificHint) {
+        setCurrentHint(specificHint);
+      } else {
+        // Use progressive general clues
+        const clues = block.generalClues || [];
+        const currentClue = clues[Math.min(clueIndex, clues.length - 1)];
+        setCurrentHint(currentClue || block.hints?.general || "Think about the clues in the taps.");
+        setClueIndex(prev => prev + 1);
       }
     }
   };
 
   const teachMe = () => {
-    if (status !== 'playing' || !currentBlockId) return;
+    if (gameState !== 'playing' || !route[routeIndex]) return;
+    const block = blocksData[route[routeIndex]];
     
-    const newMissedGlobal = new Set(globalMissed);
-    newMissedGlobal.add(currentBlockId);
-    setGlobalMissed(newMissedGlobal);
+    if (!currentGameMissed.includes(block.id)) {
+      setCurrentGameMissed(prev => [...prev, block.id]);
+    }
     
-    const newSeen = new Set(globalSeen);
-    newSeen.add(currentBlockId);
-    setGlobalSeen(newSeen);
-    
-    setCurrentGameMissed(prev => [...prev, currentBlockId]);
-    saveProgress(newSeen, newMissedGlobal);
-    setStatus('revealed');
+    setGameState('revealed');
   };
 
   const continueGame = () => {
-    if (status === 'correct' || status === 'revealed') {
-      findNextBlock(currentBlockId, currentGameVisited);
+    if (gameState === 'correct' || gameState === 'revealed') {
+      moveToNextBlock();
     }
   };
 
   const playAgain = () => {
-    // Keeps globalSeen and globalMissed
-    setCurrentGameMissed([]);
-    
-    const unseenStarts = validStartBlocks.filter(id => !globalSeen.has(id));
-    const pool = unseenStarts.length > 0 ? unseenStarts : validStartBlocks;
-    const startId = pool[Math.floor(Math.random() * pool.length)];
-    
-    setCurrentBlockId(startId);
-    setCurrentGameVisited(new Set([startId]));
-    setStrikes(0);
-    setCurrentHint(null);
-    setUserInput(null);
-    setStatus('playing');
+    setGameState('start');
   };
 
   const resetProgress = () => {
-    localStorage.removeItem(LS_KEY_SEEN);
-    localStorage.removeItem(LS_KEY_MISSED);
-    setGlobalSeen(new Set());
-    setGlobalMissed(new Set());
-    playAgain(); // Reuses the start logic
+    localStorage.removeItem(LS_KEY_HISTORY);
+    localStorage.removeItem(LS_KEY_META);
+    setGameHistory([]);
+    setStreak(0);
+    setGameState('start');
   };
 
+  const currentBlockId = route[routeIndex] || null;
+  const currentBlock = currentBlockId ? blocksData[currentBlockId] : null;
+
   return {
-    currentBlockId,
-    currentBlock: currentBlockId ? blocksData[currentBlockId] : null,
+    gameState,
+    currentLevel,
+    currentBlock,
+    currentGameCorrect,
     currentGameMissed,
-    strikes,
-    status,
+    gameHistory,
+    streak,
     currentHint,
     userInput,
+    startGame,
     submitAnswer,
     teachMe,
     continueGame,
