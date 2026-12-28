@@ -13,7 +13,9 @@
       "jupiter": "Jupiter honours the king of the gods, not the warrior.",
       "mercury": "Mercury is the quick messenger, not a fighter.",
       "general": "Look for the fourth planet from the sun."
-    }
+    },
+    "source": "",
+    "story": "To the Romans, Mars was more than a war god. They called him the father of Rome's founder, and each March his dancing priests, the Salii, paraded through the city with sacred shields. One shield was said to have fallen from the sky."
   },
   "B": {
     "theme": "rome",
@@ -29,7 +31,9 @@
       "february": "February comes from februa, a cleansing ritual.",
       "may": "May is usually linked to Maia, a goddess of growth.",
       "general": "It is the third month of the year today."
-    }
+    },
+    "source": "",
+    "story": "March opened the season for war, as the weather let armies move again. It was also the first month of the old Roman year, so Mars quite literally got things started."
   },
   "C": {
     "theme": "rome",
@@ -37,15 +41,17 @@
       "The old Roman year started in March.",
       "That left a clue in a later month's name."
     ],
-    "question": "What number does the “Dec” in December stand for?",
+    "question": "What number does the \"Dec\" in December stand for?",
     "answers": ["ten", "10"],
     "links": ["D"],
     "hints": {
-      "eight": "Eight is the “Oct” in October.",
-      "nine": "Nine is the “Nov” in November.",
-      "twelve": "Twelve is December’s place today, but count from March.",
+      "eight": "Eight is the \"Oct\" in October.",
+      "nine": "Nine is the \"Nov\" in November.",
+      "twelve": "Twelve is December's place today, but count from March.",
       "general": "Think about the prefix 'deca' or 'decem'."
-    }
+    },
+    "source": "",
+    "story": "The early Roman year had only ten months, March to December. The dead of winter simply went uncounted. January and February were added later, a change traditionally credited to King Numa."
   },
   "D": {
     "theme": "rome",
@@ -61,7 +67,9 @@
       "apollo and diana": "Apollo and Diana were children of Jupiter.",
       "cain and abel": "Cain and Abel come from the Book of Genesis.",
       "general": "Their names both start with R."
-    }
+    },
+    "source": "",
+    "story": "Romulus and Remus argued over where to build their city and looked to birds for a sign. Remus saw six vultures, then Romulus saw twelve. The quarrel ended with Remus dead and the city named Rome."
   },
   "E": {
     "theme": "rome",
@@ -74,10 +82,12 @@
     "links": [],
     "hints": {
       "bears": "Bears were tied to Artemis in Greek myth.",
-      "deer": "Deer were Diana’s sacred animals.",
-      "eagle": "The eagle was Jupiter’s bird and could not nurse a baby.",
+      "deer": "Deer were Diana's sacred animals.",
+      "eagle": "The eagle was Jupiter's bird and could not nurse a baby.",
       "general": "It is a canine, often depicted in statues of Rome."
-    }
+    },
+    "source": "",
+    "story": "Rome's famous bronze she-wolf did not always have twins under her. The two babies were added many centuries after the wolf was made, probably in the 1400s."
   },
   "F": {
     "theme": "rome",
@@ -93,7 +103,9 @@
       "hermes": "Hermes carried messages between gods.",
       "hades": "Hades ruled the underworld.",
       "general": "His name starts with A."
-    }
+    },
+    "source": "",
+    "story": "The Greeks were far less fond of their war god than the Romans were. In the Iliad, Zeus tells Ares he is the most hateful of the gods, after the mortal Diomedes, helped by Athena, wounds him."
   },
   "G": {
     "theme": "space",
@@ -109,6 +121,8 @@
       "titan and rhea": "Titan and Rhea circle Saturn.",
       "oberon and titania": "Oberon and Titania circle Uranus.",
       "general": "They are named after the sons of Ares."
-    }
+    },
+    "source": "",
+    "story": "Mars's moons were discovered in 1877 by Asaph Hall. An Eton schoolteacher, Henry Madan, suggested the names Phobos and Deimos, taken from the Iliad."
   }
 }

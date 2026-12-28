@@ -3,28 +3,25 @@ import GameScreen from './components/GameScreen';
 import ClosingCard from './components/ClosingCard';
 
 function App() {
-  // Get all game state and actions from our custom hook
   const {
     currentBlock,
-    theme,
-    history,
+    currentGameMissed,
     strikes,
     status,
     currentHint,
-    seenBlocks,
-    missedBlocks,
+    correctedSpelling,
     submitAnswer,
     teachMe,
     continueGame,
     resetProgress
   } = useGame();
 
-  // If the game is over (no more unseen blocks to visit), show the closing card
+  // If the game is over (no more unseen/available blocks to visit), show the closing card
   if (status === 'gameover') {
     return (
       <ClosingCard 
-        history={history}
-        missedBlocks={missedBlocks}
+        lastBlock={currentBlock}
+        currentGameMissed={currentGameMissed}
         onReset={resetProgress}
       />
     );
@@ -34,10 +31,10 @@ function App() {
   return (
     <GameScreen
       currentBlock={currentBlock}
-      theme={theme}
       strikes={strikes}
       status={status}
       currentHint={currentHint}
+      correctedSpelling={correctedSpelling}
       onSubmit={submitAnswer}
       onTeachMe={teachMe}
       onContinue={continueGame}
