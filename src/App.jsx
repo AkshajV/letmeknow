@@ -1,5 +1,4 @@
 import useGame from './hooks/useGame';
-import blocksData from './data/blocks.json';
 import StartScreen from './components/StartScreen';
 import GameScreen from './components/GameScreen';
 import ClosingCard from './components/ClosingCard';
@@ -8,9 +7,7 @@ function App() {
   const {
     gameState,
     currentBlock,
-    currentGameCorrect,
-    currentGameMissed,
-    lastPlayedBlockId,
+    currentGameResults,
     gameHistory,
     streak,
     currentHint,
@@ -36,14 +33,9 @@ function App() {
 
   // 2. Closing Card (Game Over)
   if (gameState === 'gameover') {
-    // Find the last block played to display its story and apply its theme
-    const lastBlock = lastPlayedBlockId ? blocksData[lastPlayedBlockId] : null;
-
     return (
       <ClosingCard 
-        lastBlock={lastBlock}
-        currentGameCorrect={currentGameCorrect}
-        currentGameMissed={currentGameMissed}
+        currentGameResults={currentGameResults}
         gameHistory={gameHistory}
         streak={streak}
         onPlayAgain={playAgain}

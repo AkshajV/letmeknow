@@ -57,19 +57,16 @@ function checkAnswer(input, answers) {
   const cleanInput = input.toLowerCase().trim();
   if (!cleanInput) return { isCorrect: false, isExact: true, matchedAnswer: null };
 
-  // 1. Exact match against ANY listed alternative
   for (const ans of answers) {
     if (cleanInput === ans.toLowerCase()) {
       return { isCorrect: true, isExact: true, matchedAnswer: ans };
     }
   }
 
-  // 2. Strict numeric matching (if input is a number, it must exactly match a numeric answer)
   if (/^\d+$/.test(cleanInput)) {
     return { isCorrect: false, isExact: true, matchedAnswer: null };
   }
 
-  // 3. Fuzzy matching for typos
   let bestMatch = null;
   let matchCount = 0;
 
@@ -81,7 +78,6 @@ function checkAnswer(input, answers) {
     }
   }
 
-  // Only accept if exactly one answer matches (prevents ambiguous corrections)
   if (matchCount === 1) {
     return { isCorrect: true, isExact: false, matchedAnswer: bestMatch };
   }
@@ -112,48 +108,49 @@ function getSpecificHint(input, hints) {
   return null;
 }
 
-// --- Helper: Route Generation (Strict Pathfinding) ---
-function findPaths(startId, targetLength, blocks, visited = new Set(), currentPath = []) {
-  if (currentPath.length === targetLength) return [currentPath];
-  const block = blocks[startId];
-  if (!block) return [];
-  
-  const nextPaths = [];
-  for (const nextId of block.links) {
-    // Must follow links, stay on the same level, and not repeat blocks in this path
-    if (!visited.has(nextId) && blocks[nextId] && blocks[nextId].level === block.level) {
-      visited.add(nextId);
-      nextPaths.push(...findPaths(nextId, targetLength, blocks, visited, [...currentPath, nextId]));
-      visited.delete(nextId);
+// --- Helper: Dynamic Route Generation ---
+function chooseNextBlock(currentBlock, currentGameBlocks, globalSeenIds, playerGuesses) {
+  const targetLength = currentBlock.level === 1 ? 5 : 7;
+  if (currentGameBlocks.length >= targetLength) return null;
+
+  // 1. Filter candidates: same level, same theme, not yet used in this game
+  const candidates = Object.values(blocksData).filter(b => 
+    b.level === currentBlock.level && 
+    b.theme === currentBlock.theme && 
+    !currentGameBlocks.find(cb => cb.id === b.id)
+  );
+
+  if (candidates.length === 0) return null;
+
+  // 2. Score candidates
+  let bestCandidates = [];
+  let maxScore = -1;
+
+  candidates.forEach(b => {
+    let score = 0;
+    
+    // Strongly prefer unseen blocks from global history
+    if (!globalSeenIds.has(b.id)) {
+      score += 100;
     }
-  }
-  return nextPaths;
-}
+    
+    // Prefer blocks sharing tags with the current block
+    const sharedTags = b.tags.filter(t => currentBlock.tags.includes(t)).length;
+    score += sharedTags * 10;
 
-function generateRoute(level, blocks, seenIds) {
-  const targetLength = level === 1 ? 5 : 7;
-  const levelBlocks = Object.values(blocks).filter(b => b.level === level);
-  let bestPath = null;
-  let bestScore = -1;
+    // Random tie-breaker to ensure variety
+    score += Math.random(); 
 
-  // Find all valid paths of the exact target length
-  const allPaths = [];
-  for (const startBlock of levelBlocks) {
-    const paths = findPaths(startBlock.id, targetLength, blocks, new Set([startBlock.id]), [startBlock.id]);
-    allPaths.push(...paths);
-  }
-
-  // Score paths: heavily prefer unseen blocks, add randomness for ties
-  for (const path of allPaths) {
-    const unseenCount = path.filter(id => !seenIds.has(id)).length;
-    const score = unseenCount * 10 + Math.random(); 
-    if (score > bestScore) {
-      bestScore = score;
-      bestPath = path;
+    if (score > maxScore) {
+      maxScore = score;
+      bestCandidates = [b];
+    } else if (score === maxScore) {
+      bestCandidates.push(b);
     }
-  }
-  
-  return bestPath || [];
+  });
+
+  // 3. Pick a random block from the best candidates
+  return bestCandidates[Math.floor(Math.random() * bestCandidates.length)];
 }
 
 // --- Helper: Data Shape Validation ---
@@ -163,8 +160,7 @@ function isValidHistory(data) {
     item && typeof item === 'object' &&
     typeof item.date === 'string' &&
     (item.level === 1 || item.level === 2) &&
-    Array.isArray(item.correct) &&
-    Array.isArray(item.missed)
+    Array.isArray(item.results)
   );
 }
 
@@ -175,12 +171,11 @@ const LS_KEY_META = 'lmk_meta';
 export default function useGame() {
   const [gameState, setGameState] = useState('start');
   const [currentLevel, setCurrentLevel] = useState(1);
-  const [route, setRoute] = useState([]);
-  const [routeIndex, setRouteIndex] = useState(0);
+  const [currentTheme, setCurrentTheme] = useState('space');
   
-  const [currentGameCorrect, setCurrentGameCorrect] = useState([]);
-  const [currentGameMissed, setCurrentGameMissed] = useState([]);
-  const [lastPlayedBlockId, setLastPlayedBlockId] = useState(null);
+  const [currentBlock, setCurrentBlock] = useState(null);
+  const [currentGameBlocks, setCurrentGameBlocks] = useState([]);
+  const [currentGameResults, setCurrentGameResults] = useState([]);
   
   const [gameHistory, setGameHistory] = useState([]);
   const [streak, setStreak] = useState(0);
@@ -189,6 +184,7 @@ export default function useGame() {
   const [clueIndex, setClueIndex] = useState(0);
   const [userInput, setUserInput] = useState(null);
   const [isTypo, setIsTypo] = useState(false);
+  const [playerGuesses, setPlayerGuesses] = useState([]);
 
   // --- Initialization ---
   useEffect(() => {
@@ -202,7 +198,6 @@ export default function useGame() {
       const parsedHistory = rawHistory ? JSON.parse(rawHistory) : null;
       const parsedMeta = rawMeta ? JSON.parse(rawMeta) : null;
 
-      // Validate shape, not just JSON syntax
       if (isValidHistory(parsedHistory)) {
         savedHistory = parsedHistory;
       } else {
@@ -228,26 +223,29 @@ export default function useGame() {
 
   // --- Actions ---
   const startGame = useCallback((level) => {
-    // Collect all seen IDs from history to prefer unseen blocks
-    const seenIds = new Set();
-    gameHistory.forEach(game => {
-      game.correct.forEach(id => seenIds.add(id));
-      game.missed.forEach(id => seenIds.add(id));
-    });
-
-    const newRoute = generateRoute(level, blocksData, seenIds);
     setCurrentLevel(level);
-    setRoute(newRoute);
-    setRouteIndex(0);
-    setCurrentGameCorrect([]);
-    setCurrentGameMissed([]);
-    setLastPlayedBlockId(null);
+    
+    // Pick a random theme
+    const themes = ['space', 'rome'];
+    const randomTheme = themes[Math.floor(Math.random() * themes.length)];
+    setCurrentTheme(randomTheme);
+
+    // Filter blocks by level and theme
+    const availableBlocks = Object.values(blocksData).filter(b => b.level === level && b.theme === randomTheme);
+    
+    // Pick a random first block
+    const startBlock = availableBlocks[Math.floor(Math.random() * availableBlocks.length)];
+
+    setCurrentBlock(startBlock);
+    setCurrentGameBlocks([startBlock]);
+    setCurrentGameResults([]);
     setCurrentHint(null);
     setClueIndex(0);
     setUserInput(null);
     setIsTypo(false);
+    setPlayerGuesses([]);
     setGameState('playing');
-  }, [gameHistory]);
+  }, []);
 
   const saveMeta = useCallback((newStreak) => {
     try {
@@ -275,8 +273,8 @@ export default function useGame() {
     const newHistoryEntry = {
       date: today,
       level: currentLevel,
-      correct: currentGameCorrect,
-      missed: currentGameMissed
+      theme: currentTheme,
+      results: currentGameResults
     };
 
     const newHistory = [...gameHistory, newHistoryEntry];
@@ -291,59 +289,84 @@ export default function useGame() {
     }
 
     setGameState('gameover');
-  }, [currentLevel, currentGameCorrect, currentGameMissed, gameHistory, streak, saveMeta]);
+  }, [currentLevel, currentTheme, currentGameResults, gameHistory, streak, saveMeta]);
 
   const moveToNextBlock = useCallback(() => {
-    if (routeIndex + 1 >= route.length) {
+    // Collect all seen IDs from history to prefer unseen blocks
+    const seenIds = new Set();
+    gameHistory.forEach(game => {
+      game.results.forEach(r => seenIds.add(r.id));
+    });
+
+    // Check if we've reached the target length
+    const targetLength = currentLevel === 1 ? 5 : 7;
+    if (currentGameBlocks.length >= targetLength) {
       finishGame();
-    } else {
-      setRouteIndex(prev => prev + 1);
+      return;
+    }
+
+    // Choose the next block dynamically
+    const nextBlock = chooseNextBlock(currentBlock, currentGameBlocks, seenIds, playerGuesses);
+    
+    if (nextBlock) {
+      setCurrentBlock(nextBlock);
+      setCurrentGameBlocks(prev => [...prev, nextBlock]);
       setCurrentHint(null);
       setClueIndex(0);
       setUserInput(null);
       setIsTypo(false);
+      setPlayerGuesses([]);
       setGameState('playing');
+    } else {
+      // Fallback if no more blocks match criteria (shouldn't happen with 10 blocks per theme/level)
+      finishGame();
     }
-  }, [routeIndex, route.length, finishGame]);
+  }, [currentBlock, currentGameBlocks, currentLevel, playerGuesses, gameHistory, finishGame]);
 
   const submitAnswer = (input) => {
-    if (gameState !== 'playing' || !route[routeIndex]) return;
-    const blockId = route[routeIndex];
-    const block = blocksData[blockId];
-    const result = checkAnswer(input, block.answers);
+    if (gameState !== 'playing' || !currentBlock) return;
+    
+    // Track guesses for the current block
+    setPlayerGuesses(prev => [...prev, input]);
 
-    setLastPlayedBlockId(blockId);
+    const result = checkAnswer(input, currentBlock.answers);
 
     if (result.isCorrect) {
       setUserInput(input);
-      setIsTypo(!result.isExact); // Only true if it was a fuzzy match
+      setIsTypo(!result.isExact);
       
-      if (!currentGameCorrect.includes(blockId)) {
-        setCurrentGameCorrect(prev => [...prev, blockId]);
-      }
+      const primaryAnswer = currentBlock.answers[0];
+      setCurrentGameResults(prev => [...prev, {
+        id: currentBlock.id,
+        question: currentBlock.question,
+        answer: primaryAnswer,
+        status: 'correct'
+      }]);
       
       setGameState('correct');
     } else {
-      const specificHint = getSpecificHint(input, block.hints);
+      const specificHint = getSpecificHint(input, currentBlock.hints);
       if (specificHint) {
         setCurrentHint(specificHint);
       } else {
-        const clues = block.generalClues || [];
+        const clues = currentBlock.generalClues || [];
         const currentClue = clues[Math.min(clueIndex, clues.length - 1)];
-        setCurrentHint(currentClue || block.hints?.general || "Think about the clues in the taps.");
+        setCurrentHint(currentClue || currentBlock.hints?.general || "Think about the clues in the taps.");
         setClueIndex(prev => prev + 1);
       }
     }
   };
 
   const teachMe = () => {
-    if (gameState !== 'playing' || !route[routeIndex]) return;
-    const blockId = route[routeIndex];
-    setLastPlayedBlockId(blockId);
+    if (gameState !== 'playing' || !currentBlock) return;
     
-    if (!currentGameMissed.includes(blockId)) {
-      setCurrentGameMissed(prev => [...prev, blockId]);
-    }
+    const primaryAnswer = currentBlock.answers[0];
+    setCurrentGameResults(prev => [...prev, {
+      id: currentBlock.id,
+      question: currentBlock.question,
+      answer: primaryAnswer,
+      status: 'missed'
+    }]);
     
     setGameState('revealed');
   };
@@ -366,16 +389,12 @@ export default function useGame() {
     setGameState('start');
   };
 
-  const currentBlockId = route[routeIndex] || null;
-  const currentBlock = currentBlockId ? blocksData[currentBlockId] : null;
-
   return {
     gameState,
     currentLevel,
+    currentTheme,
     currentBlock,
-    currentGameCorrect,
-    currentGameMissed,
-    lastPlayedBlockId,
+    currentGameResults,
     gameHistory,
     streak,
     currentHint,

@@ -2,9 +2,7 @@ import { useState } from 'react';
 import blocksData from '../data/blocks.json';
 
 export default function ClosingCard({
-  lastBlock,
-  currentGameCorrect,
-  currentGameMissed,
+  currentGameResults,
   gameHistory,
   streak,
   onPlayAgain,
@@ -12,19 +10,23 @@ export default function ClosingCard({
 }) {
   const [showResetConfirm, setShowResetConfirm] = useState(false);
 
+  // Find the last block played to display its story and apply its theme
+  const lastResult = currentGameResults[currentGameResults.length - 1];
+  const lastBlock = lastResult ? blocksData[lastResult.id] : null;
+  const themeClass = lastBlock?.theme || 'space';
+  const cleanStory = lastBlock?.story?.replace('<!-- CHECK -->', '') || '';
+
   // Collect sources from blocks visited in this run
   const sources = [];
-  const visitedBlocks = [...currentGameCorrect, ...currentGameMissed];
-  
-  visitedBlocks.forEach(id => {
-    const block = blocksData[id];
-    if (block?.source && !sources.find(s => s.blockId === id)) {
-      sources.push({ blockId: id, source: block.source });
+  currentGameResults.forEach(r => {
+    const block = blocksData[r.id];
+    if (block?.source && !sources.find(s => s.blockId === r.id)) {
+      sources.push({ blockId: r.id, source: block.source });
     }
   });
 
-  const cleanStory = lastBlock?.story?.replace('<!-- CHECK -->', '') || '';
-  const themeClass = lastBlock?.theme || 'space';
+  // Filter missed questions for the "What You Missed" section
+  const missedResults = currentGameResults.filter(r => r.status === 'missed');
 
   return (
     <div className={`closing-card theme-${themeClass}`}>
@@ -47,41 +49,46 @@ export default function ClosingCard({
           )}
 
           {/* Missed in this game */}
-          {currentGameMissed.length > 0 && (
+          {missedResults.length > 0 && (
             <div className="history-section">
               <h3 className="pixel-font" style={{ fontSize: '1.75rem', marginBottom: '1rem' }}>What You Missed</h3>
-              {currentGameMissed.map(id => {
-                const block = blocksData[id];
-                const primaryAnswer = block.answers[0].split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
-                return (
-                  <div key={id} className="history-item">
-                    <div style={{ flex: 1 }}>
-                      <div style={{ fontSize: '0.875rem', color: 'var(--secondary-text)', marginBottom: '0.25rem' }}>
-                        {block.question}
-                      </div>
-                      <div className="pixel-font" style={{ color: 'var(--accent)', fontSize: '1.25rem' }}>
-                        {primaryAnswer}
-                      </div>
-                    </div>
+              {missedResults.map((r, idx) => (
+                <div key={idx} className="history-item" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: '0.25rem' }}>
+                  <div style={{ fontSize: '0.875rem', color: 'var(--secondary-text)' }}>
+                    {r.question}
                   </div>
-                );
-              })}
+                  <div className="pixel-font" style={{ color: 'var(--accent)', fontSize: '1.25rem' }}>
+                    {r.answer.split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')}
+                  </div>
+                </div>
+              ))}
             </div>
           )}
 
-          {/* Game History */}
+          {/* Expanded Game History */}
           {gameHistory.length > 0 && (
             <div className="history-section">
               <h3 className="pixel-font" style={{ fontSize: '1.75rem', marginBottom: '1rem' }}>Your History</h3>
-              {gameHistory.slice().reverse().map((game, idx) => (
-                <div key={idx} className="history-item">
-                  <div>
-                    <div className="history-date">{game.date}</div>
-                    <div style={{ fontSize: '0.875rem', color: 'var(--secondary-text)' }}>
-                      {game.correct.length} right, {game.missed.length} missed
-                    </div>
+              {gameHistory.slice().reverse().map((game, gIdx) => (
+                <div key={gIdx} className="history-item" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: '0.5rem', marginBottom: '1rem' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', width: '100%', borderBottom: '2px solid var(--border)', paddingBottom: '0.5rem' }}>
+                    <span className="history-date">{game.date} — Level {game.level} ({game.theme})</span>
+                    <span className="history-level">
+                      {game.results.filter(r => r.status === 'correct').length} right
+                    </span>
                   </div>
-                  <div className="history-level">Level {game.level}</div>
+                  <ul style={{ listStyle: 'none', padding: 0, margin: 0, width: '100%' }}>
+                    {game.results.map((r, rIdx) => (
+                      <li key={rIdx} style={{ 
+                        fontSize: '0.875rem', 
+                        marginBottom: '0.5rem',
+                        color: r.status === 'correct' ? 'var(--accent)' : 'var(--secondary-text)' 
+                      }}>
+                        <span style={{ marginRight: '0.5rem' }}>{r.status === 'correct' ? '✓' : '✗'}</span>
+                        {r.question} — <span style={{ color: 'var(--text)' }}>{r.answer}</span>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
               ))}
             </div>
